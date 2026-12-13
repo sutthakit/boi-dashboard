@@ -1,0 +1,1195 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>BOI News · KPI Dashboard 2569–2570</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.0/dist/chart.umd.js" integrity="sha384-iU8HYtnGQ8Cy4zl7gbNMOhsDTTKX02BTXptVP/vqAWIaTfM7isw76iyZCsjL2eVi" crossorigin="anonymous"></script>
+<style>
+:root { color-scheme: light; }
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'Noto Sans Thai', 'Leelawadee UI', 'Leelawadee', Tahoma,
+               -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+  background: #eef1f8;
+  color: #1a1a2e;
+  min-height: 100vh;
+  font-size: 15px;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ===== HEADER ===== */
+.header {
+  background: linear-gradient(135deg, #1a2e6e 0%, #1e3a8a 100%);
+  padding: 13px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: 0 2px 8px rgba(26,46,110,0.3);
+}
+.logo-dv {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  background: white;
+  border-radius: 8px;
+  padding: 4px 10px;
+}
+.hd-center    { text-align: center; flex: 1; min-width: 0; }
+.hd-title {
+  font-size: 15px; font-weight: 900; color: white;
+  line-height: 1.3; white-space: nowrap;
+  overflow: hidden; text-overflow: ellipsis;
+}
+.hd-sub { font-size: 11px; color: rgba(255,255,255,0.65); margin-top: 1px; }
+.hd-updated { font-size: 10px; color: rgba(255,255,255,0.45); margin-top: 2px; }
+.logo-boi {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  background: white;
+  border-radius: 8px;
+  padding: 3px 5px;
+}
+
+/* ===== TABS ===== */
+.tabs {
+  background: white;
+  display: flex;
+  border-bottom: 1px solid #e2e8f0;
+  position: sticky; top: 68px; z-index: 90;
+  overflow-x: auto; -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.tabs::-webkit-scrollbar { display: none; }
+.tab {
+  padding: 13px 20px; font-size: 14px; font-weight: 600;
+  color: #94a3b8; cursor: pointer;
+  border-bottom: 2.5px solid transparent;
+  white-space: nowrap; flex-shrink: 0; transition: all 0.2s;
+}
+.tab.active { color: #1a2e6e; border-bottom-color: #1a2e6e; font-weight: 800; }
+
+/* ===== CONTENT ===== */
+.content { padding: 14px; max-width: 860px; margin: 0 auto; }
+.page { display: none; }
+.page.active { display: block; }
+
+/* ===== CARDS ===== */
+.card {
+  background: white; border-radius: 16px;
+  padding: 16px 15px; margin-bottom: 13px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.07);
+}
+
+/* ===== PROGRESS ===== */
+.prog-label { font-size: 14px; font-weight: 700; color: #374151; margin-bottom: 13px; }
+.prog-label strong { color: #1a2e6e; }
+.prog-row { display: flex; align-items: center; gap: 10px; }
+.prog-bg { flex: 1; height: 10px; background: #e2e8f0; border-radius: 99px; overflow: hidden; }
+.prog-fill { height: 100%; background: linear-gradient(90deg,#1a2e6e,#3b82f6); border-radius: 99px; transition: width 1.2s cubic-bezier(.4,0,.2,1); }
+.prog-pct  { font-size: 22px; font-weight: 900; color: #1a2e6e; min-width: 52px; text-align: right; }
+.prog-det  { font-size: 11px; color: #64748b; white-space: nowrap; }
+
+/* ===== SCORECARDS ===== */
+.sc4, .sc3 { display: grid; gap: 10px; margin-bottom: 13px; }
+.sc4 { grid-template-columns: repeat(2, 1fr); }
+.sc3 { grid-template-columns: repeat(3, 1fr); }
+@media(min-width:600px) { .sc4 { grid-template-columns: repeat(4, 1fr); } }
+@media(max-width:360px) { .sc3 { grid-template-columns: 1fr; } }
+
+.sc {
+  background: white; border-radius: 14px;
+  padding: 14px 12px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.07);
+}
+.sc-lbl {
+  font-size: 10px; font-weight: 800; color: #94a3b8;
+  letter-spacing: 0.7px; text-transform: uppercase;
+  margin-bottom: 7px; display: flex; align-items: center; gap: 4px;
+}
+.sc-val { font-size: 25px; font-weight: 900; color: #1a2e6e; line-height: 1; margin-bottom: 5px; }
+.sc-meta { font-size: 11px; font-weight: 700; }
+.sc-mom  { font-size: 10px; font-weight: 700; margin-top: 2px; min-height: 14px; }
+.g { color: #16a34a; } .gr { color: #94a3b8; } .r { color: #dc2626; }
+.insight-card {
+  background: linear-gradient(135deg,#f0f9ff 0%,#e0f2fe 100%);
+  border: 1px solid #bae6fd; border-left: 4px solid #0ea5e9;
+  border-radius: 12px; padding: 14px 16px; margin-bottom: 13px;
+  font-size: 12.5px; line-height: 1.9; color: #0c4a6e;
+}
+.ic-title { font-size: 10px; font-weight: 800; color: #0ea5e9; letter-spacing: 0.6px;
+  text-transform: uppercase; margin-bottom: 6px; }
+.ic-hl { color: #1a2e6e; font-weight: 700; }
+.ic-up { color: #16a34a; font-weight: 700; }
+.ic-dn { color: #dc2626; font-weight: 700; }
+
+/* ===== MONTH FILTER ===== */
+.f-title { font-size: 15px; font-weight: 900; color: #1a2e6e; margin-bottom: 11px; }
+.f-row {
+  display: flex; align-items: center; gap: 7px; flex-wrap: wrap;
+  margin-bottom: 13px; font-size: 12px; color: #94a3b8;
+}
+.sel-btn {
+  background: #1a2e6e; color: white; border: none; border-radius: 99px;
+  padding: 7px 15px; font-size: 14px; font-weight: 800;
+  font-family: inherit; cursor: default;
+}
+.pills { display: flex; flex-wrap: wrap; gap: 7px; }
+.pill {
+  padding: 6px 12px; border-radius: 12px; font-size: 13px; font-weight: 600;
+  border: 1.5px solid #d1d5db; background: white; color: #374151;
+  cursor: pointer; transition: all 0.15s; font-family: inherit;
+  text-align: center; line-height: 1.3;
+}
+.pill .pill-num { font-size: 9px; font-weight: 700; opacity: 0.6; display: block; }
+.pill.active .pill-num { opacity: 0.8; }
+.pill.active { background: #1a2e6e; color: white; border-color: #1a2e6e; font-weight: 700; }
+.pill:hover:not(.active) { border-color: #1a2e6e; color: #1a2e6e; }
+
+/* ===== CHART ===== */
+.ct-title { font-size: 14px; font-weight: 800; color: #1a2e6e; margin-bottom: 12px; }
+.ct-box   { position: relative; height: 195px; }
+
+/* ===== TABLE ===== */
+.tb-title { font-size: 15px; font-weight: 900; color: #1a2e6e; margin-bottom: 11px; }
+.tb-wrap  { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+table { width: 100%; border-collapse: collapse; min-width: 440px; }
+th {
+  background: #f8fafc; padding: 10px 8px;
+  text-align: left; font-weight: 800; font-size: 11px; color: #64748b;
+  border-bottom: 2px solid #e2e8f0; white-space: nowrap; letter-spacing: 0.3px;
+}
+td { padding: 11px 8px; border-bottom: 1px solid #f1f5f9; font-size: 13px; color: #374151; }
+tr:last-child td { border-bottom: none; }
+.tn { text-align: right; font-weight: 700; color: #1a2e6e; }
+.ti { color: #cbd5e1; font-weight: 700; width: 28px; text-align: center; font-size: 15px; }
+.nd { text-align: center; color: #94a3b8; padding: 36px 20px; font-size: 14px; line-height: 2; }
+
+/* ===== LOADING ===== */
+.loading {
+  display: flex; flex-direction: column; align-items: center;
+  justify-content: center; padding: 80px 20px;
+  color: #64748b; font-size: 14px; gap: 12px;
+}
+.spin {
+  width: 36px; height: 36px;
+  border: 3px solid #e2e8f0; border-top-color: #1a2e6e;
+  border-radius: 50%; animation: spin 0.7s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.err-box {
+  background: #fef9c3; border: 1px solid #fde047;
+  border-radius: 12px; padding: 16px; margin-bottom: 14px;
+  font-size: 13px; color: #713f12; line-height: 1.8;
+}
+
+/* ===== SCORECARD GROUPS ===== */
+.sc-group { border-radius: 16px; padding: 13px 13px 14px; margin-bottom: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.12); }
+.sc-group-dv   { background: linear-gradient(135deg, #1a2e6e 0%, #1e3a8a 100%); }
+.sc-group-page { background: linear-gradient(135deg, #7f1d1d 0%, #991b1b 100%); }
+.sc-group-header {
+  font-size: 10px; font-weight: 800; color: rgba(255,255,255,0.75);
+  letter-spacing: 0.6px; text-transform: uppercase; margin-bottom: 10px;
+  display: flex; align-items: center; gap: 5px;
+}
+.sc-group-header .gh-badge {
+  background: rgba(255,255,255,0.18); border-radius: 6px;
+  padding: 2px 7px; font-size: 10px; font-weight: 900; color: white; letter-spacing: 0;
+}
+.sc2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; }
+.sc-footnote {
+  background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px;
+  padding: 11px 14px; font-size: 11px; color: #64748b; line-height: 1.9;
+  margin-bottom: 13px;
+}
+.sc-footnote .fn-dv   { color: #1a2e6e; font-weight: 800; }
+.sc-footnote .fn-page { color: #374151; font-weight: 800; }
+
+/* ===== POST LINK ===== */
+.post-link { color: #1a2e6e; text-decoration: none; }
+.post-link:hover { text-decoration: underline; color: #3b82f6; }
+
+/* ===== RESPONSIVE ===== */
+@media(max-width:400px) {
+  .hd-title { font-size: 13px; }
+  .sc-val    { font-size: 20px; }
+  .tab       { padding: 11px 15px; font-size: 13px; }
+}
+
+/* ===== PRINT BUTTON ===== */
+.fab-print {
+  position: fixed; bottom: 22px; right: 22px; z-index: 300;
+  background: #1a2e6e; color: white; border: none; border-radius: 50px;
+  padding: 11px 20px; font-size: 13px; font-weight: 800;
+  cursor: pointer; font-family: inherit;
+  box-shadow: 0 4px 14px rgba(26,46,110,0.45);
+  display: flex; align-items: center; gap: 7px; transition: background 0.2s;
+}
+.fab-print:hover { background: #3b82f6; }
+
+/* ===== PRINT STYLES ===== */
+@media print {
+  /* ซ่อน UI ที่ไม่จำเป็น */
+  .fab-print, .tabs, #pills, #pills-p3, .f-row, .sel-btn { display: none !important; }
+
+  /* แสดงทุกหน้าพร้อมกัน */
+  .page { display: block !important; }
+
+  /* Header ไม่ sticky */
+  .header, .tabs { position: static !important; box-shadow: none !important; }
+
+  /* พิมพ์สีได้ */
+  * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+
+  /* ลด shadow */
+  .card, .sc, .sc-group { box-shadow: none !important; }
+
+  /* Page break ระหว่างหน้า */
+  #page-0 { page-break-after: always; }
+  #page-1 { page-break-after: always; }
+  #page-2 { page-break-after: always; }
+
+  /* ลิงก์ไม่ต้องแสดง URL */
+  a[href]::after { content: none !important; }
+
+  /* print header */
+  .print-only { display: block !important; }
+
+  body { background: white !important; }
+  .content { padding: 10px !important; }
+}
+
+.print-only {
+  display: none;
+  font-size: 11px; color: #64748b; margin-bottom: 6px; text-align: right;
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="logo-dv"><img src="data:image/png;base64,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" alt="Dr. Variety" style="height:34px;width:auto;display:block;"></div>
+  <div class="hd-center">
+    <div class="hd-title">BOI News · KPI Dashboard 2569–2570</div>
+    <div class="hd-sub">ธันวาคม 2569 – พฤศจิกายน 2570 · Facebook Page</div>
+    <div class="hd-updated" id="hd-updated">กำลังโหลด...</div>
+  </div>
+  <div class="logo-boi">
+    <img src="data:image/png;base64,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" alt="BOI" style="height:52px;width:auto;display:block;">
+  </div>
+</div>
+
+<!-- TABS -->
+<div class="tabs">
+  <div class="tab active" id="tab-0" onclick="switchTab(0)">ภาพรวมทั้งปี</div>
+  <div class="tab"        id="tab-1" onclick="switchTab(1)">รายเดือน</div>
+  <div class="tab"        id="tab-2" onclick="switchTab(2)">Top 5 Content</div>
+  <div class="tab"        id="tab-3" onclick="switchTab(3)">👥 Follower</div>
+</div>
+
+<!-- PRINT BUTTON -->
+<button class="fab-print" onclick="printReport()">🖨️ พิมพ์ / PDF</button>
+
+<!-- CONTENT -->
+<div class="content">
+<div class="print-only" id="print-timestamp"></div>
+
+  <!-- PAGE 1: ภาพรวมทั้งปี -->
+  <div class="page active" id="page-0">
+    <div class="loading" id="p1-spin"><div class="spin"></div><span>กำลังโหลดข้อมูล...</span></div>
+    <div id="p1-body" style="display:none">
+      <div id="p1-err"></div>
+      <div class="card">
+        <div class="prog-label">KPI สะสมทั้งปี · <strong>เป้าหมาย 8,700,000 หน่วย</strong></div>
+        <div class="prog-row">
+          <div class="prog-bg"><div class="prog-fill" id="kpi-fill" style="width:0%"></div></div>
+          <div class="prog-pct" id="kpi-pct">0%</div>
+          <div class="prog-det" id="kpi-det">0 / 8,700,000</div>
+        </div>
+      </div>
+      <!-- Page Insights Group -->
+      <div class="sc-group sc-group-page">
+        <div class="sc-group-header">
+          <span class="gh-badge">PAGE</span>
+          ยอดรวมทั้งเพจ · ดึงจาก Facebook Page Insights รายเดือน
+        </div>
+        <div class="sc2">
+          <div class="sc">
+            <div class="sc-lbl">👁 REACH</div>
+            <div class="sc-val" id="p1-pr">—</div>
+            <div class="sc-meta gr" id="p1-prm">ยอดรวมทั้งเพจ</div>
+          </div>
+          <div class="sc">
+            <div class="sc-lbl">👍 ENGAGEMENT</div>
+            <div class="sc-val" id="p1-pe">—</div>
+            <div class="sc-meta gr" id="p1-pem">ยอดรวมทั้งเพจ</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- DV Group -->
+      <div class="sc-group sc-group-dv">
+        <div class="sc-group-header">
+          <span class="gh-badge">DV</span>
+          ยอดจากโพสต์ที่ Dr. Variety ผลิต · รวมรายโพสต์
+        </div>
+        <div class="sc2">
+          <div class="sc">
+            <div class="sc-lbl">👁 REACH</div>
+            <div class="sc-val" id="p1-r">0</div>
+            <div class="sc-meta gr" id="p1-rm">—</div>
+            <div class="sc-mom gr" id="p1-rmom"></div>
+          </div>
+          <div class="sc">
+            <div class="sc-lbl">👍 ENGAGEMENT</div>
+            <div class="sc-val" id="p1-e">0</div>
+            <div class="sc-meta gr" id="p1-em">—</div>
+            <div class="sc-mom gr" id="p1-emom"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Follower + Month + Post Count -->
+      <div class="sc3" style="margin-bottom:10px">
+        <div class="sc">
+          <div class="sc-lbl">👥 FOLLOWER</div>
+          <div class="sc-val" id="p1-f">0</div>
+          <div class="sc-meta gr" id="p1-fm">—</div>
+        </div>
+        <div class="sc">
+          <div class="sc-lbl">📅 เดือนที่บรรลุ</div>
+          <div class="sc-val" id="p1-m">0/12</div>
+          <div class="sc-meta gr" id="p1-mm">กำลังดำเนินการ</div>
+        </div>
+        <div class="sc">
+          <div class="sc-lbl">📝 โพสต์ทั้งหมด</div>
+          <div class="sc-val" id="p1-cnt">0</div>
+          <div class="sc-meta gr" id="p1-cntm">ชิ้นงาน</div>
+        </div>
+      </div>
+
+      <!-- Insight card ภาพรวม -->
+      <div class="insight-card" id="p1-insight" style="display:none">
+        <div class="ic-title">💡 สรุปภาพรวมแคมเปญ</div>
+        <div id="p1-insight-body"></div>
+      </div>
+
+      <!-- Footnote -->
+      <div class="sc-footnote">
+        <span class="fn-page">■ ยอดรวมเพจ</span> — ตัวเลข Reach และ Engagement รวมทุกโพสต์บน BOI Facebook Page รวมถึงโพสต์ Organic ของ BOI เอง ดึงจาก Facebook Page Insights เป็นรายเดือน<br>
+        <span class="fn-dv">■ ยอด DV</span> — ผลรวม Reach และ Engagement เฉพาะโพสต์ที่ Dr. Variety เป็นผู้ผลิตและดูแล นับสะสมจากทุกชิ้นงาน
+      </div>
+      <div class="card">
+        <div class="ct-title">KPI รวมรายเดือน · ธ.ค. 69 – พ.ย. 70</div>
+        <div class="ct-box"><canvas id="c1"></canvas></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAGE 2: รายเดือน -->
+  <div class="page" id="page-1">
+    <div class="loading" id="p2-spin"><div class="spin"></div><span>กำลังโหลด...</span></div>
+    <div id="p2-body" style="display:none">
+      <div class="card">
+        <div class="f-title">เลือกเดือน</div>
+        <div class="f-row">
+          <span>ตัวกรองเดือน →</span>
+          <div class="sel-btn" id="sel-lbl">ธันวาคม 2569</div>
+          <span style="font-size:11px">(กดปุ่มด้านล่างเพื่อเปลี่ยน)</span>
+        </div>
+        <div class="pills" id="pills"></div>
+      </div>
+      <div class="sc4">
+        <div class="sc">
+          <div class="sc-lbl">👁 REACH เดือนนี้</div>
+          <div class="sc-val" id="p2-r">—</div>
+          <div class="sc-meta gr" id="p2-rm">—</div>
+          <div class="sc-mom gr" id="p2-rmom"></div>
+        </div>
+        <div class="sc">
+          <div class="sc-lbl">👍 ENGAGEMENT</div>
+          <div class="sc-val" id="p2-e">—</div>
+          <div class="sc-meta gr" id="p2-em">—</div>
+          <div class="sc-mom gr" id="p2-emom"></div>
+        </div>
+        <div class="sc">
+          <div class="sc-lbl">👥 FOLLOWER</div>
+          <div class="sc-val" id="p2-f">—</div>
+          <div class="sc-meta gr" id="p2-fm">—</div>
+          <div class="sc-mom gr" id="p2-fmom"></div>
+        </div>
+        <div class="sc">
+          <div class="sc-lbl">📝 โพสต์เดือนนี้</div>
+          <div class="sc-val" id="p2-cnt">—</div>
+          <div class="sc-meta gr" id="p2-cntm">ชิ้นงาน</div>
+          <div class="sc-mom gr" id="p2-cntmom"></div>
+        </div>
+      </div>
+      <!-- Insight card รายเดือน -->
+      <div class="insight-card" id="p2-insight" style="display:none">
+        <div class="ic-title">💡 สรุปเดือนนี้</div>
+        <div id="p2-insight-body"></div>
+      </div>
+      <div class="card">
+        <div class="ct-title">KPI รวมรายเดือน (เปรียบเทียบทั้งปี)</div>
+        <div class="ct-box"><canvas id="c2"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="tb-title">รายการโพสต์เดือนนี้</div>
+        <div class="tb-wrap">
+          <table>
+            <thead><tr>
+              <th class="ti">#</th>
+              <th>ชื่อโพสต์</th>
+              <th style="text-align:right">Reach</th>
+              <th style="text-align:right">Engagement</th>
+            </tr></thead>
+            <tbody id="p2-tb"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAGE 3: Top 5 Content -->
+  <div class="page" id="page-2">
+    <div class="loading" id="p3-spin"><div class="spin"></div><span>กำลังโหลด...</span></div>
+    <div id="p3-body" style="display:none">
+      <div class="card">
+        <div class="f-title">เลือกเดือน</div>
+        <div class="pills" id="pills-p3"></div>
+      </div>
+      <div class="card">
+        <div class="tb-title" id="p3-title">🏆 Top 5 Content · ทั้งปี · เรียงตาม Reach สูงสุด</div>
+        <div class="tb-wrap">
+          <table>
+            <thead><tr>
+              <th class="ti">#</th>
+              <th>ชื่อโพสต์</th>
+              <th id="p3-mth-col">เดือน</th>
+              <th style="text-align:right">Reach</th>
+              <th style="text-align:right">Engagement</th>
+            </tr></thead>
+            <tbody id="p3-tb"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAGE 4: Follower Growth -->
+  <div class="page" id="page-3">
+    <div class="loading" id="p4-spin"><div class="spin"></div><span>กำลังโหลด...</span></div>
+    <div id="p4-body" style="display:none">
+      <div class="sc2" style="margin-bottom:10px">
+        <div class="sc">
+          <div class="sc-lbl">👥 ยอด Follower ล่าสุด</div>
+          <div class="sc-val" id="p4-latest">—</div>
+          <div class="sc-meta gr" id="p4-latest-m">—</div>
+        </div>
+        <div class="sc">
+          <div class="sc-lbl">📈 เพิ่มขึ้นตลอดแคมเปญ</div>
+          <div class="sc-val" id="p4-gain">—</div>
+          <div class="sc-meta g" id="p4-gain-m">จากเดือนแรก</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="ct-title">การเติบโต Follower รายเดือน</div>
+        <div class="ct-box" style="height:260px"><canvas id="c4"></canvas></div>
+      </div>
+      <div class="card" id="p4-tbl-card">
+        <div class="tb-title">ยอด Follower รายเดือน</div>
+        <div class="tb-wrap">
+          <table>
+            <thead><tr>
+              <th>เดือน</th>
+              <th style="text-align:right">Follower</th>
+              <th style="text-align:right">เพิ่มขึ้น</th>
+            </tr></thead>
+            <tbody id="p4-tb"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /content -->
+
+<script>
+// ========== CONFIG ==========
+const FILE_ID       = '1mLeYh2sUjNRhHZIGDSGHg9suoueTuX-j2zOIm6Et_9w';
+const ANN_TARGET    = 8700000;
+const MON_TARGET    = ANN_TARGET / 12;
+const CACHE_KEY     = 'boi_dash_v3';
+const CACHE_TTL     = 60 * 60 * 1000; // 1 hour
+
+const MONTHS = [
+  {s:'ธ.ค. 69', f:'ธันวาคม 69',      lbl:'ธ.ค.69',  full:'ธันวาคม 2569'},
+  {s:'ม.ค. 70', f:'มกราคม 70',       lbl:'ม.ค.70',  full:'มกราคม 2570'},
+  {s:'ก.พ. 70', f:'กุมภาพันธ์ 70',   lbl:'ก.พ.70',  full:'กุมภาพันธ์ 2570'},
+  {s:'มี.ค. 70',f:'มีนาคม 70',       lbl:'มี.ค.70', full:'มีนาคม 2570'},
+  {s:'เม.ย. 70',f:'เมษายน 70',       lbl:'เม.ย.70', full:'เมษายน 2570'},
+  {s:'พ.ค. 70', f:'พฤษภาคม 70',      lbl:'พ.ค.70',  full:'พฤษภาคม 2570'},
+  {s:'มิ.ย. 70',f:'มิถุนายน 70',     lbl:'มิ.ย.70', full:'มิถุนายน 2570'},
+  {s:'ก.ค. 70', f:'กรกฎาคม 70',      lbl:'ก.ค.70',  full:'กรกฎาคม 2570'},
+  {s:'ส.ค. 70', f:'สิงหาคม 70',      lbl:'ส.ค.70',  full:'สิงหาคม 2570'},
+  {s:'ก.ย. 70', f:'กันยายน 70',      lbl:'ก.ย.70',  full:'กันยายน 2570'},
+  {s:'ต.ค. 70', f:'ตุลาคม 70',       lbl:'ต.ค.70',  full:'ตุลาคม 2570'},
+  {s:'พ.ย. 70', f:'พฤศจิกายน 70',    lbl:'พ.ย.70',  full:'พฤศจิกายน 2570'},
+];
+
+let allData   = [];
+let selIdx    = 0;
+let curTab    = 0;
+let chartP1   = null, chartP2 = null;
+
+// ========== UTILS ==========
+function fmt(n) {
+  if (!n || isNaN(n)) return '0';
+  if (n >= 1000000) return (n/1000000).toFixed(1).replace(/\.0$/,'') + 'M';
+  if (n >= 10000)   return Math.round(n/1000) + 'K';
+  return Math.round(n).toLocaleString('th-TH');
+}
+function fmtN(n) {
+  if (!n || isNaN(n)) return '0';
+  return Math.round(n).toLocaleString('th-TH');
+}
+function matchM(rowMonth, m) {
+  if (!rowMonth) return false;
+  const r = rowMonth.trim().toLowerCase();
+  const parts = m.f.toLowerCase().split(' ');
+  return r.includes(parts[0]) && (r.includes(parts[1]) || r.includes('25' + parts[1]));
+}
+function getMData(idx) { return allData.filter(r => matchM(r.month, MONTHS[idx])); }
+
+// ========== TAB ==========
+function switchTab(idx) {
+  curTab = idx;
+  [0,1,2,3].forEach(i => {
+    document.getElementById('tab-'  + i).classList.toggle('active', i === idx);
+    document.getElementById('page-' + i).classList.toggle('active', i === idx);
+  });
+  if (idx === 1) setTimeout(() => renderP2(), 10);
+  if (idx === 2) setTimeout(() => renderP3(), 10);
+  if (idx === 3) setTimeout(() => renderP4(), 10);
+}
+
+// ========== CACHE ==========
+function getCache() {
+  try {
+    const c = JSON.parse(localStorage.getItem(CACHE_KEY));
+    if (c && Date.now() - c.ts < CACHE_TTL) return c.data;
+  } catch(e) {}
+  return null;
+}
+function setCache(d) {
+  try { localStorage.setItem(CACHE_KEY, JSON.stringify({ts:Date.now(), data:d})); } catch(e) {}
+}
+
+// ========== LOAD DATA ==========
+async function loadData() {
+  const cached = getCache();
+  if (cached && cached.length > 0) return cached;
+
+  try {
+    const url = `https://docs.google.com/spreadsheets/d/${FILE_ID}/gviz/tq?tqx=out:json`;
+    const res  = await fetch(url);
+    const text = await res.text();
+
+    // Strip JSONP wrapper: /*O_o*/\ngoogle.visualization.Query.setResponse({...});
+    const json   = text.replace(/^[^(]+\(/, '').replace(/\);\s*$/, '');
+    const parsed = JSON.parse(json);
+
+    if (!parsed.table || !parsed.table.rows) return [];
+
+    // Column indices: 0=เดือน,1=วันที่,2=ชื่อโพสต์,3=ลิงก์,4=Reach,5=Engagement,6=Follower,7=KPIรวม
+    const val = (row, i) => {
+      const c = row.c || [];
+      return (c[i] && c[i].v != null) ? c[i].v : null;
+    };
+
+    let data = parsed.table.rows.map(row => ({
+      month:      String(val(row, 0) || ''),
+      title:      String(val(row, 2) || '—'),
+      link:       String(val(row, 3) || ''),
+      reach:      Number(val(row, 4)) || 0,
+      engagement: Number(val(row, 5)) || 0,
+      kpiTotal:   Number(val(row, 6)) || 0,
+    })).filter(r => r.reach > 0 || r.engagement > 0)
+      .map(r => ({
+        ...r,
+        kpiTotal: r.kpiTotal || (r.reach + r.engagement)
+      }));
+
+    if (data.length > 0) setCache(data);
+    return data;
+
+  } catch(e) {
+    console.error('loadData:', e);
+    return [];
+  }
+}
+
+// ========== PRINT ==========
+function printReport() {
+  // แสดงทุกหน้าก่อน print
+  [0,1,2,3].forEach(i => {
+    document.getElementById('page-' + i).style.display = 'block';
+  });
+  // render หน้าที่ยังไม่ได้ render
+  renderP2(); renderP3(); renderP4();
+  // ใส่ timestamp บน print
+  const ts = document.getElementById('hd-updated');
+  const pt = document.getElementById('print-timestamp');
+  if (pt) pt.textContent = 'พิมพ์เมื่อ: ' + new Date().toLocaleString('th-TH') + (ts ? '  ·  ' + ts.textContent : '');
+  // รอ chart render แล้ว print
+  setTimeout(() => {
+    window.print();
+    // restore หลัง print
+    setTimeout(() => {
+      [0,1,2,3].forEach(i => {
+        const el = document.getElementById('page-' + i);
+        el.style.display = '';
+        el.classList.toggle('active', i === curTab);
+      });
+    }, 500);
+  }, 400);
+}
+
+// ========== LAST UPDATED ==========
+async function loadLastUpdated() {
+  try {
+    const url = `https://docs.google.com/spreadsheets/d/${FILE_ID}/gviz/tq?tqx=out:json&sheet=PageInsights&range=E1`;
+    const res  = await fetch(url);
+    const text = await res.text();
+    const json   = text.replace(/^[^(]+\(/, '').replace(/\);\s*$/, '');
+    const parsed = JSON.parse(json);
+    const rows = parsed?.table?.rows;
+    if (rows && rows.length > 0 && rows[0].c && rows[0].c[0] && rows[0].c[0].v) {
+      const stamp = String(rows[0].c[0].v);
+      document.getElementById('hd-updated').textContent = '⏱ อัปเดตล่าสุด ' + stamp;
+    } else {
+      document.getElementById('hd-updated').textContent = '';
+    }
+  } catch(e) {
+    document.getElementById('hd-updated').textContent = '';
+  }
+}
+
+// ========== MoM HELPERS ==========
+function momPct(curr, prev) {
+  if (!prev || prev === 0) return null;
+  return (curr - prev) / prev * 100;
+}
+function momFmt(pct) {
+  if (pct === null) return { html: '', cls: 'gr' };
+  const abs = Math.abs(pct).toFixed(1);
+  if (pct >= 0) return { html: `▲ +${abs}% จากเดือนที่แล้ว`, cls: 'g' };
+  return { html: `▼ ${abs}% จากเดือนที่แล้ว`, cls: 'r' };
+}
+function setMom(elId, pct) {
+  const el = document.getElementById(elId);
+  if (!el) return;
+  const { html, cls } = momFmt(pct);
+  el.innerHTML = html;
+  el.className = 'sc-mom ' + cls;
+}
+
+// ========== PAGE INSIGHTS ==========
+let pageInsData = [];
+
+async function loadPageInsights() {
+  try {
+    const url = `https://docs.google.com/spreadsheets/d/${FILE_ID}/gviz/tq?tqx=out:json&sheet=PageInsights`;
+    const res  = await fetch(url);
+    const text = await res.text();
+    const json   = text.replace(/^[^(]+\(/, '').replace(/\);\s*$/, '');
+    const parsed = JSON.parse(json);
+    if (!parsed.table || !parsed.table.rows) return [];
+    const val = (row, i) => { const c = row.c||[]; return (c[i]&&c[i].v!=null)?c[i].v:null; };
+    return parsed.table.rows.map(row => ({
+      month:      String(val(row,0)||''),
+      pageReach:  Number(val(row,1))||0,
+      pageEngage: Number(val(row,2))||0,
+      follower:   Number(val(row,3))||0,
+    })).filter(r => r.pageReach>0||r.pageEngage>0||r.follower>0);
+  } catch(e) { console.error('loadPageInsights:',e); return []; }
+}
+
+// ========== RENDER P1 ==========
+function renderP1() {
+  document.getElementById('p1-spin').style.display = 'none';
+  document.getElementById('p1-body').style.display = 'block';
+
+  const totalR = allData.reduce((s,r) => s + r.reach,      0);
+  const totalE = allData.reduce((s,r) => s + r.engagement, 0);
+  const totalK = allData.reduce((s,r) => s + r.kpiTotal,   0);
+  // Follower จาก PageInsights (ยอดล่าสุด)
+  const latestPI = pageInsData.length > 0 ? pageInsData[pageInsData.length - 1] : null;
+  const totalF   = latestPI ? latestPI.follower : 0;
+
+  const mWithData = MONTHS.map((_,i) => getMData(i)).filter(d => d.length > 0);
+  const nM   = mWithData.length;
+  const nMet = mWithData.filter(d => d.reduce((s,r)=>s+r.kpiTotal,0) >= MON_TARGET).length;
+
+  if (allData.length === 0) {
+    document.getElementById('p1-err').innerHTML =
+      '<div class="err-box">📋 ยังไม่มีข้อมูลในระบบ<br>กรุณากรอกข้อมูลใน Google Sheets ก่อนเปิดหน้านี้</div>';
+  }
+
+  const pct = Math.min(100, totalK / ANN_TARGET * 100);
+  document.getElementById('kpi-fill').style.width = pct.toFixed(1) + '%';
+  document.getElementById('kpi-pct').textContent  = pct.toFixed(0) + '%';
+  document.getElementById('kpi-det').textContent  = fmtN(totalK) + ' / 8,700,000';
+
+  // MoM for P1 DV group: compare latest 2 months with data
+  const monthsWithData = MONTHS.map((_,i)=>i).filter(i=>getMData(i).length>0);
+  const latestIdx  = monthsWithData.length > 0 ? monthsWithData[monthsWithData.length-1] : null;
+  const prevLatIdx = monthsWithData.length > 1 ? monthsWithData[monthsWithData.length-2] : null;
+  if (latestIdx !== null && prevLatIdx !== null) {
+    const latD  = getMData(latestIdx);
+    const prvD  = getMData(prevLatIdx);
+    const latR  = latD.reduce((s,r)=>s+r.reach,0);
+    const latE  = latD.reduce((s,r)=>s+r.engagement,0);
+    const prvR  = prvD.reduce((s,r)=>s+r.reach,0);
+    const prvE  = prvD.reduce((s,r)=>s+r.engagement,0);
+    setMom('p1-rmom', momPct(latR, prvR));
+    setMom('p1-emom', momPct(latE, prvE));
+  }
+
+  document.getElementById('p1-r').textContent  = fmt(totalR);
+  document.getElementById('p1-rm').textContent = nM > 0 ? `เดือนที่ ${nM} · ${nMet>0?'ผ่านเป้า':'กำลังดำเนินการ'}` : '—';
+  document.getElementById('p1-rm').className   = 'sc-meta ' + (nMet > 0 ? 'g' : 'gr');
+
+  document.getElementById('p1-e').textContent  = fmt(totalE);
+  document.getElementById('p1-em').textContent = nM > 0 ? `เดือนที่ ${nM}` : '—';
+
+  document.getElementById('p1-f').textContent  = fmt(totalF);
+  document.getElementById('p1-fm').textContent = nM > 0 ? `เดือนที่ ${nM}` : '—';
+
+  document.getElementById('p1-m').textContent  = `${nMet} / 12`;
+  document.getElementById('p1-mm').textContent = nMet > 0 ? 'ผ่านเป้า' : 'กำลังดำเนินการ';
+  document.getElementById('p1-mm').className   = 'sc-meta ' + (nMet > 0 ? 'g' : 'gr');
+
+  document.getElementById('p1-cnt').textContent  = allData.length;
+  document.getElementById('p1-cntm').textContent = nM > 0 ? `ใน ${nM} เดือน` : 'ชิ้นงาน';
+
+  // Page Insights totals
+  const totalPR = pageInsData.reduce((s,r)=>s+r.pageReach,  0);
+  const totalPE = pageInsData.reduce((s,r)=>s+r.pageEngage, 0);
+  const hasPIns = pageInsData.length > 0;
+  document.getElementById('p1-pr').textContent  = hasPIns ? fmt(totalPR) : '—';
+  document.getElementById('p1-prm').textContent = hasPIns ? `${pageInsData.length} เดือน` : 'ยังไม่มีข้อมูล';
+  document.getElementById('p1-pe').textContent  = hasPIns ? fmt(totalPE) : '—';
+  document.getElementById('p1-pem').textContent = hasPIns ? `${pageInsData.length} เดือน` : 'ยังไม่มีข้อมูล';
+
+  // === Insight card P1 ===
+  const insEl = document.getElementById('p1-insight');
+  const insBd = document.getElementById('p1-insight-body');
+  if (allData.length > 0 && insEl && insBd) {
+    const lines = [];
+    // KPI progress
+    const pctKPI = (totalK / ANN_TARGET * 100).toFixed(1);
+    const kpiStatus = totalK >= ANN_TARGET
+      ? `<span class="ic-up">ผ่านเป้าทั้งปีแล้ว! 🎉</span>`
+      : `<span class="ic-hl">${pctKPI}%</span> ของเป้าหมายรวมทั้งปี`;
+    lines.push(`📊 KPI สะสมทำได้ ${kpiStatus} (${fmtN(totalK)} จาก ${fmtN(ANN_TARGET)} หน่วย)`);
+    // Best month
+    const monthKPIs = MONTHS.map((m,i)=>({ name: m.full, kpi: getMData(i).reduce((s,r)=>s+r.kpiTotal,0) }))
+      .filter(m => m.kpi > 0).sort((a,b)=>b.kpi-a.kpi);
+    if (monthKPIs.length > 0)
+      lines.push(`🏆 เดือนที่ทำ KPI ได้สูงสุดคือ <span class="ic-hl">${monthKPIs[0].name}</span> (${fmtN(monthKPIs[0].kpi)} หน่วย)`);
+    // Best post by Reach
+    const bestPost = [...allData].sort((a,b)=>b.reach-a.reach)[0];
+    if (bestPost) {
+      const title = bestPost.title.length > 35 ? bestPost.title.substring(0,35)+'…' : bestPost.title;
+      const link = bestPost.link
+        ? `<a href="${bestPost.link}" target="_blank" rel="noopener" class="post-link">"${title}"</a>`
+        : `"${title}"`;
+      lines.push(`👁 Content Reach สูงสุดคือ <span class="ic-hl">${link}</span> (${fmtN(bestPost.reach)} ครั้ง)`);
+    }
+    // Follower gain
+    if (pageInsData.length >= 2) {
+      const gain = pageInsData[pageInsData.length-1].follower - pageInsData[0].follower;
+      if (gain !== 0) {
+        const gainCls = gain > 0 ? 'ic-up' : 'ic-dn';
+        const gainSign = gain > 0 ? '+' : '';
+        lines.push(`👥 Follower <span class="${gainCls}">${gainSign}${fmtN(gain)} ราย</span> ตลอดช่วงแคมเปญ`);
+      }
+    }
+    insBd.innerHTML = lines.map(l=>`<div>• ${l}</div>`).join('');
+    insEl.style.display = 'block';
+  }
+
+  const lbls = MONTHS.map((m,i) => [`เดือนที่ ${i+1}`, m.lbl]);
+  const vals = MONTHS.map((_,i) => getMData(i).reduce((s,r)=>s+r.kpiTotal,0));
+
+  if (chartP1) chartP1.destroy();
+  chartP1 = new Chart(document.getElementById('c1').getContext('2d'), {
+    type: 'bar',
+    data: {
+      labels: lbls,
+      datasets: [{
+        data: vals,
+        backgroundColor: vals.map(v => v > 0 ? '#1a2e6e' : '#e2e8f0'),
+        borderRadius: 5, borderSkipped: false,
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: {legend:{display:false}},
+      scales: {
+        y: { beginAtZero:true, grid:{color:'#f1f5f9'}, ticks:{callback:v=>v>=1000?Math.round(v/1000)+'K':v, font:{size:10}} },
+        x: { grid:{display:false}, ticks:{font:{size:9}} }
+      }
+    }
+  });
+}
+
+// ========== RENDER P2 ==========
+function buildPills() {
+  const c = document.getElementById('pills');
+  c.innerHTML = '';
+  MONTHS.forEach((m,i) => {
+    const btn = document.createElement('button');
+    btn.className = 'pill' + (i === selIdx ? ' active' : '');
+    btn.innerHTML = `<span class="pill-num">เดือนที่ ${i+1}</span>${m.s}`;
+    btn.onclick = () => selectMonth(i);
+    c.appendChild(btn);
+  });
+}
+
+function selectMonth(idx) {
+  selIdx = idx;
+  document.querySelectorAll('.pill').forEach((p,i) => p.classList.toggle('active', i===idx));
+  document.getElementById('sel-lbl').textContent = MONTHS[idx].full;
+  updateP2();
+}
+
+function updateP2() {
+  const d   = getMData(selIdx);
+  const rch = d.reduce((s,r)=>s+r.reach,      0);
+  const eng = d.reduce((s,r)=>s+r.engagement, 0);
+  // Follower จาก PageInsights ของเดือนที่เลือก
+  const piRow = pageInsData.find(r => matchMPI(r.month, MONTHS[selIdx]));
+  const fol   = piRow ? piRow.follower : 0;
+  const kpi = d.reduce((s,r)=>s+r.kpiTotal,   0);
+  const has = d.length > 0;
+  const met = kpi >= MON_TARGET;
+  const ml  = MONTHS[selIdx].s;
+
+  // --- MoM calculation ---
+  const prevIdx = selIdx > 0 ? selIdx - 1 : null;
+  const prevD   = prevIdx !== null ? getMData(prevIdx) : [];
+  const prevRch = prevD.reduce((s,r)=>s+r.reach,      0);
+  const prevEng = prevD.reduce((s,r)=>s+r.engagement, 0);
+  const prevPI  = prevIdx !== null ? pageInsData.find(r => matchMPI(r.month, MONTHS[prevIdx])) : null;
+  const prevFol = prevPI ? prevPI.follower : 0;
+  const prevCnt = prevD.length;
+  // Only show MoM if previous month has data
+  const hasPrev = prevD.length > 0;
+  const rchPct  = hasPrev ? momPct(rch, prevRch) : null;
+  const engPct  = hasPrev ? momPct(eng, prevEng) : null;
+  const folPct  = (hasPrev && prevFol > 0) ? momPct(fol, prevFol) : null;
+  const cntPct  = (hasPrev && prevCnt > 0) ? momPct(d.length, prevCnt) : null;
+
+  document.getElementById('p2-r').textContent  = has ? fmtN(rch) : '—';
+  document.getElementById('p2-rm').textContent = has ? (met ? 'ผ่านเป้ารายเดือน' : ml) : 'ยังไม่มีข้อมูล';
+  document.getElementById('p2-rm').className   = 'sc-meta ' + (has && met ? 'g' : 'gr');
+  setMom('p2-rmom', has ? rchPct : null);
+
+  document.getElementById('p2-e').textContent  = has ? fmtN(eng) : '—';
+  document.getElementById('p2-em').textContent = has ? ml : 'ยังไม่มีข้อมูล';
+  document.getElementById('p2-em').className   = 'sc-meta ' + (has ? 'g' : 'gr');
+  setMom('p2-emom', has ? engPct : null);
+
+  document.getElementById('p2-f').textContent  = has ? fmtN(fol) : '—';
+  document.getElementById('p2-fm').textContent = has ? ml : 'ยังไม่มีข้อมูล';
+  document.getElementById('p2-fm').className   = 'sc-meta ' + (has ? 'g' : 'gr');
+  setMom('p2-fmom', has ? folPct : null);
+
+  document.getElementById('p2-cnt').textContent  = has ? d.length : '—';
+  document.getElementById('p2-cntm').textContent = has ? 'ชิ้นงาน' : 'ยังไม่มีข้อมูล';
+  document.getElementById('p2-cntm').className   = 'sc-meta ' + (has ? 'g' : 'gr');
+  setMom('p2-cntmom', has ? cntPct : null);
+
+  // --- Insight card P2 ---
+  const insEl = document.getElementById('p2-insight');
+  const insBd = document.getElementById('p2-insight-body');
+  if (insEl && insBd) {
+    if (!has) {
+      insEl.style.display = 'none';
+    } else {
+      const lines = [];
+      // MoM Reach
+      if (rchPct !== null) {
+        const dir = rchPct >= 0
+          ? `<span class="ic-up">▲ +${Math.abs(rchPct).toFixed(1)}%</span>`
+          : `<span class="ic-dn">▼ ${Math.abs(rchPct).toFixed(1)}%</span>`;
+        lines.push(`👁 Reach ${dir} จากเดือนที่แล้ว (${fmtN(prevRch)} → ${fmtN(rch)})`);
+      }
+      // MoM Engagement
+      if (engPct !== null) {
+        const dir = engPct >= 0
+          ? `<span class="ic-up">▲ +${Math.abs(engPct).toFixed(1)}%</span>`
+          : `<span class="ic-dn">▼ ${Math.abs(engPct).toFixed(1)}%</span>`;
+        lines.push(`👍 Engagement ${dir} จากเดือนที่แล้ว (${fmtN(prevEng)} → ${fmtN(eng)})`);
+      }
+      // Best post this month
+      const bestPost = [...d].sort((a,b)=>b.reach-a.reach)[0];
+      if (bestPost) {
+        const title = bestPost.title.length > 35 ? bestPost.title.substring(0,35)+'…' : bestPost.title;
+        const link = bestPost.link
+          ? `<a href="${bestPost.link}" target="_blank" rel="noopener" class="post-link">"${title}"</a>`
+          : `"${title}"`;
+        lines.push(`🏆 โพสต์ Reach สูงสุดเดือนนี้: <span class="ic-hl">${link}</span> (${fmtN(bestPost.reach)} ครั้ง)`);
+      }
+      // KPI status
+      const kpiPct = (kpi / MON_TARGET * 100).toFixed(0);
+      if (met) {
+        lines.push(`✅ KPI เดือนนี้ <span class="ic-up">ผ่านเป้า</span> ที่ ${kpiPct}% ของเป้ารายเดือน`);
+      } else {
+        const short = MON_TARGET - kpi;
+        lines.push(`⚠️ KPI เดือนนี้ทำได้ ${kpiPct}% — ยังขาด <span class="ic-dn">${fmtN(Math.round(short))} หน่วย</span>`);
+      }
+      insBd.innerHTML = lines.map(l=>`<div>• ${l}</div>`).join('');
+      insEl.style.display = 'block';
+    }
+  }
+
+  // Table
+  const tb = document.getElementById('p2-tb');
+  tb.innerHTML = d.length === 0
+    ? '<tr><td colspan="4" class="nd">ยังไม่มีข้อมูลเดือนนี้<br><small>กรุณากรอกข้อมูลใน Google Sheets</small></td></tr>'
+    : d.map((r,i)=>`<tr>
+        <td class="ti">${i+1}</td>
+        <td>${r.link ? `<a href="${r.link}" target="_blank" rel="noopener" class="post-link">🔗 ${r.title}</a>` : r.title}</td>
+        <td class="tn">${fmtN(r.reach)}</td>
+        <td class="tn">${fmtN(r.engagement)}</td>
+      </tr>`).join('');
+
+  // Chart
+  const lbls = MONTHS.map((m,i)=>[`เดือนที่ ${i+1}`, m.lbl]);
+  const vals = MONTHS.map((_,i)=>getMData(i).reduce((s,r)=>s+r.kpiTotal,0));
+  if (chartP2) chartP2.destroy();
+  chartP2 = new Chart(document.getElementById('c2').getContext('2d'), {
+    type: 'bar',
+    data: {
+      labels: lbls,
+      datasets: [{
+        data: vals,
+        backgroundColor: vals.map((v,i)=>i===selIdx?'#1a2e6e':(v>0?'#93c5fd':'#e2e8f0')),
+        borderRadius: 5, borderSkipped: false,
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: {legend:{display:false}},
+      scales: {
+        y: { beginAtZero:true, grid:{color:'#f1f5f9'}, ticks:{callback:v=>v>=1000?Math.round(v/1000)+'K':v, font:{size:10}} },
+        x: { grid:{display:false}, ticks:{font:{size:9}} }
+      }
+    }
+  });
+}
+
+function renderP2() {
+  document.getElementById('p2-spin').style.display = 'none';
+  document.getElementById('p2-body').style.display = 'block';
+  buildPills();
+  updateP2();
+}
+
+// ========== RENDER P3 ==========
+let selIdxP3 = -1; // -1 = ทั้งปี
+
+function buildPillsP3() {
+  const c = document.getElementById('pills-p3');
+  c.innerHTML = '';
+  // ปุ่มทั้งปี
+  const all = document.createElement('button');
+  all.className = 'pill' + (selIdxP3 === -1 ? ' active' : '');
+  all.innerHTML = `<span class="pill-num">ทั้งหมด</span>ทั้งปี`;
+  all.onclick = () => { selIdxP3 = -1; buildPillsP3(); updateP3(); };
+  c.appendChild(all);
+  // ปุ่มรายเดือน
+  MONTHS.forEach((m, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'pill' + (i === selIdxP3 ? ' active' : '');
+    btn.innerHTML = `<span class="pill-num">เดือนที่ ${i+1}</span>${m.s}`;
+    btn.onclick = () => { selIdxP3 = i; buildPillsP3(); updateP3(); };
+    c.appendChild(btn);
+  });
+}
+
+function updateP3() {
+  const src    = selIdxP3 === -1 ? allData : getMData(selIdxP3);
+  const label  = selIdxP3 === -1 ? 'ทั้งปี' : MONTHS[selIdxP3].full;
+  const top5   = [...src].sort((a,b) => b.reach - a.reach).slice(0, 5);
+  const medal  = ['🥇','🥈','🥉','4','5'];
+  const showM  = selIdxP3 === -1;
+
+  document.getElementById('p3-title').textContent = `🏆 Top 5 Content · ${label} · เรียงตาม Reach สูงสุด`;
+  document.getElementById('p3-mth-col').style.display = showM ? '' : 'none';
+
+  const tb = document.getElementById('p3-tb');
+  tb.innerHTML = top5.length === 0
+    ? '<tr><td colspan="5" class="nd">ยังไม่มีข้อมูล<br><small>กรุณากรอกข้อมูลใน Google Sheets</small></td></tr>'
+    : top5.map((r, i) => `<tr>
+        <td class="ti">${medal[i]}</td>
+        <td>${r.link ? `<a href="${r.link}" target="_blank" rel="noopener" class="post-link">🔗 ${r.title}</a>` : r.title}</td>
+        <td style="font-size:11px;color:#94a3b8;display:${showM?'':'none'}">${r.month}</td>
+        <td class="tn">${fmtN(r.reach)}</td>
+        <td class="tn">${fmtN(r.engagement)}</td>
+      </tr>`).join('');
+}
+
+function renderP3() {
+  document.getElementById('p3-spin').style.display = 'none';
+  document.getElementById('p3-body').style.display = 'block';
+  buildPillsP3();
+  updateP3();
+}
+
+// ========== RENDER P4: FOLLOWER GROWTH ==========
+let chartP4 = null;
+
+function renderP4() {
+  document.getElementById('p4-spin').style.display = 'none';
+  document.getElementById('p4-body').style.display = 'block';
+
+  // กรอง PageInsights ที่มี follower
+  const rows = pageInsData.filter(r => r.follower > 0);
+
+  // map month label → follower จาก MONTHS array
+  const pts = MONTHS.map((m, i) => {
+    const found = rows.find(r => matchMPI(r.month, m));
+    return { idx: i, lbl: m.s, full: m.full, follower: found ? found.follower : null };
+  }).filter(p => p.follower !== null);
+
+  const hasData = pts.length > 0;
+
+  // --- Scorecards ---
+  const latest = hasData ? pts[pts.length - 1] : null;
+  const first  = hasData ? pts[0] : null;
+  document.getElementById('p4-latest').textContent   = latest ? fmtN(latest.follower) : '—';
+  document.getElementById('p4-latest-m').textContent = latest ? `เดือนที่ ${latest.idx+1} · ${latest.lbl}` : 'ยังไม่มีข้อมูล';
+  const gain = (hasData && pts.length > 1) ? (latest.follower - first.follower) : null;
+  document.getElementById('p4-gain').textContent   = gain !== null ? '+' + fmtN(gain) : '—';
+  document.getElementById('p4-gain-m').textContent = gain !== null ? `จากเดือนที่ ${first.idx+1} ถึงเดือนที่ ${latest.idx+1}` : 'ยังไม่มีข้อมูล';
+
+  // --- Chart ---
+  const lbls = pts.map((p,i) => [`เดือนที่ ${p.idx+1}`, p.lbl]);
+  const vals = pts.map(p => p.follower);
+
+  if (chartP4) chartP4.destroy();
+  const ctx = document.getElementById('c4').getContext('2d');
+
+  if (!hasData) {
+    document.getElementById('p4-tbl-card').innerHTML =
+      '<div class="nd">📋 ยังไม่มีข้อมูล Follower<br><small>กรุณาเพิ่มคอลัมน์ Follower (D) ในชีท PageInsights</small></div>';
+    return;
+  }
+
+  // Gradient fill
+  const grad = ctx.createLinearGradient(0, 0, 0, 260);
+  grad.addColorStop(0,   'rgba(26,46,110,0.35)');
+  grad.addColorStop(1,   'rgba(26,46,110,0.02)');
+
+  chartP4 = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: lbls,
+      datasets: [{
+        data: vals,
+        fill: true,
+        backgroundColor: grad,
+        borderColor: '#1a2e6e',
+        borderWidth: 2.5,
+        pointBackgroundColor: '#1a2e6e',
+        pointBorderColor: '#fff',
+        pointBorderWidth: 2,
+        pointRadius: 5,
+        pointHoverRadius: 7,
+        tension: 0.4,
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: {
+            title: items => items[0].label.join(' · '),
+            label: ctx => {
+              const v   = ctx.parsed.y;
+              const idx = ctx.dataIndex;
+              const prev = idx > 0 ? vals[idx-1] : null;
+              const delta = prev !== null ? (v - prev) : null;
+              const deltaStr = delta !== null
+                ? (delta >= 0 ? ` (+${fmtN(delta)} คน)` : ` (${fmtN(delta)} คน)`)
+                : '';
+              return `👥 ${fmtN(v)} คน${deltaStr}`;
+            }
+          },
+          backgroundColor: '#1a2e6e',
+          titleColor: 'rgba(255,255,255,0.75)',
+          bodyColor: '#fff',
+          bodyFont: { size: 14, weight: '700' },
+          padding: 12, cornerRadius: 10,
+        }
+      },
+      scales: {
+        y: {
+          beginAtZero: false,
+          grid: { color: '#f1f5f9' },
+          ticks: { callback: v => v >= 1000 ? (v/1000).toFixed(1)+'K' : v, font: { size: 10 } }
+        },
+        x: { grid: { display: false }, ticks: { font: { size: 9 } } }
+      }
+    }
+  });
+
+  // --- Table ---
+  const tb = document.getElementById('p4-tb');
+  tb.innerHTML = pts.map((p, i) => {
+    const prev  = i > 0 ? pts[i-1].follower : null;
+    const delta = prev !== null ? p.follower - prev : null;
+    const dStr  = delta !== null
+      ? `<span style="color:${delta>=0?'#16a34a':'#ef4444'};font-weight:700">${delta>=0?'+':''}${fmtN(delta)}</span>`
+      : '<span style="color:#94a3b8">—</span>';
+    return `<tr>
+      <td><strong>เดือนที่ ${p.idx+1}</strong> <span style="color:#94a3b8;font-size:11px">${p.lbl}</span></td>
+      <td class="tn">${fmtN(p.follower)}</td>
+      <td class="tn">${dStr}</td>
+    </tr>`;
+  }).join('');
+}
+
+function matchMPI(rowMonth, m) {
+  if (!rowMonth) return false;
+  const r = rowMonth.trim().toLowerCase();
+  const parts = m.f.toLowerCase().split(' ');
+  return r.includes(parts[0]) && (r.includes(parts[1]) || r.includes('25' + parts[1]));
+}
+
+// ========== INIT ==========
+async function init() {
+  [allData, pageInsData] = await Promise.all([loadData(), loadPageInsights(), loadLastUpdated()]);
+  renderP1();
+  if (curTab === 1) renderP2();
+  if (curTab === 2) renderP3();
+}
+
+init();
+</script>
+</body>
+</html>
